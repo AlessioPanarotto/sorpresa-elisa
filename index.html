@@ -11,11 +11,15 @@
   h1 { font-size: 28px; margin: 0 0 10px; }
   h2 { font-size: 22px; margin: 0 0 14px; }
   p { line-height: 1.5; }
-  input { width: 100%; padding: 14px; font-size: 17px; border: 1px solid #ddd; border-radius: 14px; margin: 12px 0; }
+  textarea { width: 100%; padding: 14px; font-size: 17px; font-family: inherit; border: 1px solid #ddd; border-radius: 14px; margin: 12px 0; min-height: 90px; }
   button { width: 100%; padding: 15px; font-size: 17px; font-weight: 600; color: #fff; background: #ff5c8a; border: none; border-radius: 14px; margin-top: 8px; cursor: pointer; }
   .secondary { background: #6c8cff; }
   .hidden { display: none; }
   .feedback { min-height: 24px; font-weight: 600; }
+  .bags { display: flex; justify-content: space-around; gap: 8px; margin-top: 8px; }
+  .bags button { background: transparent; padding: 6px; width: auto; flex: 1; border-radius: 16px; transition: transform .15s; }
+  .bags button:active { transform: scale(.92); background: #f3f3f3; }
+  .bags svg { width: 100%; max-width: 90px; height: auto; }
   .gift { font-size: 80px; display: inline-block; animation: bounce 1.4s ease-in-out infinite; }
   .title { font-size: 30px; color: #e0346b; animation: pop 2s ease-in-out infinite; }
   .pulse { animation: pulse 1.6s ease-in-out infinite; }
@@ -44,27 +48,26 @@
 
 <div class="card hidden" id="q1">
   <h2>Indovinello 1</h2>
-  <p>Sto preparando qualcosa che non possiamo vedere ancora,<br>
-  ma che ci porterà lontano, insieme.</p>
-  <input id="a1" placeholder="Cosa sto preparando?">
-  <button onclick="check1()">Verifica</button>
+  <p>Sto preparando qualcosa che non possiamo vedere ancora,<br>ma che ci porterà lontano, insieme.<br><b>Cos'è?</b></p>
+  <button class="secondary" onclick="pick1(false)">👜 Una borsa</button>
+  <button class="secondary" onclick="pick1(false)">🕶️ Occhiali da sole</button>
+  <button class="secondary" onclick="pick1(true)">✈️ Un viaggio</button>
+  <button class="secondary" onclick="pick1(false)">🎟️ Un buono</button>
   <p class="feedback" id="f1"></p>
 </div>
 
 <div class="card hidden" id="q2">
   <h2>Scegli la valigia</h2>
   <p>Una di queste valigie contiene la prossima pista.</p>
-  <button class="secondary" onclick="wrongBag()">🧳 Valigia rossa</button>
-  <button class="secondary" onclick="wrongBag()">🧳 Valigia blu</button>
-  <button class="secondary" onclick="go('q3')">🧳 Valigia dorata</button>
+  <div class="bags" id="bags"></div>
+  <p class="feedback" id="f2"></p>
 </div>
 
 <div class="card hidden" id="q3">
-  <h2>Ultima scelta</h2>
-  <p>Se potessimo partire domani, quale di queste destinazioni sceglieresti?</p>
-  <button class="secondary" onclick="anyAnswer()">🇮🇹 Una città italiana</button>
-  <button class="secondary" onclick="anyAnswer()">🇪🇸 Una città spagnola</button>
-  <button class="secondary" onclick="anyAnswer()">🇫🇷 Una città francese</button>
+  <h2>Ultima domanda</h2>
+  <p>Oltre a Parigi, se potessimo partire domani, quale destinazione sceglieresti?</p>
+  <textarea id="a3" placeholder="Scrivi qui la tua risposta..."></textarea>
+  <button onclick="send3()">Invia la risposta 💌</button>
   <p class="feedback" id="f3"></p>
 </div>
 
@@ -79,53 +82,71 @@
     <div class="row">
       <div><div class="label">Durata</div><div class="val">3 giorni · 2 notti</div></div>
       <div><div class="label">Persone</div><div class="val">2</div></div>
-      <div><div class="label">Valido fino al</div><div class="val">27/11/2028</div></div>
     </div>
   </div>
   <p>Ti amo. Prepara la valigia: presto partiremo insieme ❤️</p>
 </div>
 
 <script>
+function bag(color) {
+  return '<svg viewBox="0 0 100 100"><path d="M35 28v-8a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v8" fill="none" stroke="#555" stroke-width="5"/><rect x="12" y="28" width="76" height="56" rx="10" fill="' + color + '"/><rect x="26" y="28" width="8" height="56" fill="rgba(0,0,0,.15)"/><rect x="66" y="28" width="8" height="56" fill="rgba(0,0,0,.15)"/><circle cx="50" cy="56" r="5" fill="rgba(255,255,255,.6)"/></svg>';
+}
+
+document.getElementById('bags').innerHTML =
+  '<button onclick="pickBag(\'red\')" aria-label="Valigia rossa">' + bag('#e53935') + '</button>' +
+  '<button onclick="pickBag(\'blue\')" aria-label="Valigia blu">' + bag('#1e6fe0') + '</button>' +
+  '<button onclick="pickBag(\'yellow\')" aria-label="Valigia gialla">' + bag('#fbc02d') + '</button>';
+
 function go(id) {
-  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
   window.scrollTo(0, 0);
-  if (id === "final") { for (let i = 0; i < 30; i++) setTimeout(spawnHeart, i * 120); }
+  if (id === 'final') { for (let i = 0; i < 30; i++) setTimeout(spawnHeart, i * 120); }
 }
 
 function spawnHeart() {
-  const h = document.createElement("div");
-  h.className = "heart";
-  h.textContent = ["❤️", "💖", "✈️", "🎉"][Math.floor(Math.random() * 4)];
-  h.style.left = Math.random() * 95 + "vw";
-  h.style.fontSize = (18 + Math.random() * 22) + "px";
-  h.style.animationDuration = (4 + Math.random() * 4) + "s";
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['❤️', '💖', '✈️', '🎉'][Math.floor(Math.random() * 4)];
+  h.style.left = Math.random() * 95 + 'vw';
+  h.style.fontSize = (18 + Math.random() * 22) + 'px';
+  h.style.animationDuration = (4 + Math.random() * 4) + 's';
   document.body.appendChild(h);
   setTimeout(() => h.remove(), 9000);
 }
 
 setInterval(function () {
-  if (!document.getElementById("start").classList.contains("hidden")) spawnHeart();
+  if (!document.getElementById('start').classList.contains('hidden')) spawnHeart();
 }, 600);
 
-function check1() {
-  const answer = document.getElementById("a1").value.trim().toLowerCase();
-  const ok = ["viaggio", "un viaggio", "vacanza", "una vacanza", "regalo", "sorpresa"];
-  if (ok.some(word => answer.includes(word))) {
-    document.getElementById("f1").textContent = "Esatto! ❤️";
-    setTimeout(() => go("q2"), 900);
+function pick1(ok) {
+  const f = document.getElementById('f1');
+  if (ok) {
+    f.textContent = 'Esatto! ❤️';
+    setTimeout(() => go('q2'), 900);
   } else {
-    document.getElementById("f1").textContent = "Quasi… pensa a qualcosa che ci porterà lontano!";
+    f.textContent = 'Quasi… ma non è questo! Riprova 😉';
   }
 }
 
-function wrongBag() {
-  alert("Questa valigia contiene solo un bacio virtuale 😘 Riprova!");
+function pickBag(color) {
+  const f = document.getElementById('f2');
+  if (color === 'red') f.textContent = '💋 Questa valigia contiene solo un bacio virtuale! Riprova.';
+  if (color === 'blue') f.textContent = '🤗 Questa valigia contiene un abbraccio virtuale! Riprova.';
+  if (color === 'yellow') {
+    f.textContent = 'Questa è quella giusta! ✨';
+    setTimeout(() => go('q3'), 900);
+  }
 }
 
-function anyAnswer() {
-  document.getElementById("f3").textContent = "Bella scelta… ma la destinazione resta segreta 😉";
-  setTimeout(() => go("final"), 1400);
+function send3() {
+  const text = document.getElementById('a3').value.trim();
+  const f = document.getElementById('f3');
+  if (!text) { f.textContent = 'Scrivi una destinazione, anche solo un sogno 😊'; return; }
+  const msg = 'Risposta al giochino: oltre a Parigi, la mia destinazione sarebbe: ' + text;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  f.textContent = 'Bella scelta… ma la destinazione resta segreta 😉';
+  setTimeout(() => go('final'), 1600);
 }
 </script>
 
