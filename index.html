@@ -67,7 +67,7 @@
   <h2>Ultima domanda</h2>
   <p>Oltre a Parigi, se potessimo partire domani, quale destinazione sceglieresti?</p>
   <textarea id="a3" placeholder="Scrivi qui la tua risposta..."></textarea>
-  <button onclick="send3()">Invia la risposta 💌</button>
+  <button onclick="send3()">Continua 💖</button>
   <p class="feedback" id="f3"></p>
 </div>
 
@@ -143,8 +143,6 @@ function send3() {
   const text = document.getElementById('a3').value.trim();
   const f = document.getElementById('f3');
   if (!text) { f.textContent = 'Scrivi una destinazione, anche solo un sogno 😊'; return; }
-  const msg = 'Risposta al giochino: oltre a Parigi, la mia destinazione sarebbe: ' + text;
-  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   f.textContent = 'Bella scelta… ma la destinazione resta segreta 😉';
   setTimeout(() => go('final'), 1600);
 }
