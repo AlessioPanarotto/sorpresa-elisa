@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missione: Sorpresa in Europa</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: linear-gradient(160deg, #ffe3ec, #e7f0ff); color: #333; text-align: center; padding: 24px 16px; }
+  .card { max-width: 430px; margin: 24px auto; background: #fff; padding: 28px 22px; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,.10); }
+  h1 { font-size: 28px; margin: 0 0 10px; }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  p { line-height: 1.5; }
+  input { width: 100%; padding: 14px; font-size: 17px; border: 1px solid #ddd; border-radius: 14px; margin: 12px 0; }
+  button { width: 100%; padding: 15px; font-size: 17px; font-weight: 600; color: #fff; background: #ff5c8a; border: none; border-radius: 14px; margin-top: 8px; cursor: pointer; }
+  .secondary { background: #6c8cff; }
+  .hidden { display: none; }
+  .feedback { min-height: 24px; font-weight: 600; }
+  .ticket { background: #fff8e1; border: 2px dashed #ffb300; padding: 18px; border-radius: 18px; margin-top: 16px; }
+  .big { font-size: 24px; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="card" id="start">
+  <h1>🎁 Ciao Elisa</h1>
+  <p>Buon compleanno, amore.<br><br>
+  Ho nascosto per te una <b>missione segreta</b>.<br>
+  Se la completerai, scoprirai il tuo regalo.</p>
+  <button onclick="go('q1')">Iniziamo la missione</button>
+</div>
+
+<div class="card hidden" id="q1">
+  <h2>Indovinello 1</h2>
+  <p>Sto preparando qualcosa che non possiamo vedere ancora,<br>
+  ma che ci porterà lontano, insieme.</p>
+  <input id="a1" placeholder="Cosa sto preparando?">
+  <button onclick="check1()">Verifica</button>
+  <p class="feedback" id="f1"></p>
+</div>
+
+<div class="card hidden" id="q2">
+  <h2>Scegli la valigia</h2>
+  <p>Una di queste valigie contiene la prossima pista.</p>
+  <button class="secondary" onclick="wrongBag()">🧳 Valigia rossa</button>
+  <button class="secondary" onclick="wrongBag()">🧳 Valigia blu</button>
+  <button class="secondary" onclick="go('q3')">🧳 Valigia dorata</button>
+</div>
+
+<div class="card hidden" id="q3">
+  <h2>Ultima scelta</h2>
+  <p>Se potessimo partire domani, quale di queste destinazioni sceglieresti?</p>
+  <button class="secondary" onclick="anyAnswer()">🇮🇹 Una città italiana</button>
+  <button class="secondary" onclick="anyAnswer()">🇪🇸 Una città spagnola</button>
+  <button class="secondary" onclick="anyAnswer()">🇫🇷 Una città francese</button>
+  <p class="feedback" id="f3"></p>
+</div>
+
+<div class="card hidden" id="final">
+  <h1>🎉 Missione completata!</h1>
+  <p>Elisa, il tuo regalo è…</p>
+  <div class="ticket">
+    <p class="big">✈️ SORPRESA IN EUROPA</p>
+    <p><b>3 giorni e 2 notti</b><br>per due persone</p>
+    <p>Destinazione: <b>segreta</b> 😉</p>
+  </div>
+  <p>Ti amo. Prepara la valigia: presto partiremo insieme.</p>
+</div>
+
+<script>
+function go(id) {
+  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function check1() {
+  const answer = document.getElementById("a1").value.trim().toLowerCase();
+  const ok = ["viaggio", "un viaggio", "vacanza", "una vacanza", "regalo", "sorpresa"];
+  if (ok.some(word => answer.includes(word))) {
+    document.getElementById("f1").textContent = "Esatto! ❤️";
+    setTimeout(() => go("q2"), 900);
+  } else {
+    document.getElementById("f1").textContent = "Quasi… pensa a qualcosa che ci porterà lontano!";
+  }
+}
+
+function wrongBag() {
+  alert("Questa valigia contiene solo un bacio virtuale 😘 Riprova!");
+}
+
+function anyAnswer() {
+  document.getElementById("f3").textContent = "Bella scelta… ma la destinazione resta segreta 😉";
+  setTimeout(() => go("final"), 1400);
+}
+</script>
+
+</body>
+</html>
